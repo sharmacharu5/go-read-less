@@ -1,0 +1,6 @@
+{
+  "name": "GoReadLess",
+  "description": "Read Less. Understand More. Upload a document. Ask questions. Get answers grounded in your content.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

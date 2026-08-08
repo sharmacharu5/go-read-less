@@ -42,77 +42,100 @@ Traditional Large Language Models (LLMs) are limited to the knowledge they were 
 
 ---
 
-## 📁 Repository Structure
+## 📁 Project Structure
 
-```
-GoReadLess/
-├── README.md               # Beginner-friendly guide and architecture breakdown
-├── requirements.txt        # Production dependencies (LangChain, FAISS, Gemini)
-├── .env.example            # Environment variable template
-├── .gitignore              # Ignored files and cache directories
-├── app.py                  # Main Streamlit application entry point
-├── config.py               # Global configuration constants and settings
-└── utils/                  # Modular Python business logic
-    ├── document_loader.py  # PDF, TXT, and DOCX text extraction
-    ├── text_splitter.py    # Recursive character text chunking
-    ├── embedding.py       # Google Gemini embedding integration
-    ├── vector_store.py     # FAISS index construction and similarity search
-    ├── cache_manager.py    # MD5 document hashing and index caching
-    ├── chat_engine.py     # Context injection & Gemini chat generation
-    ├── prompt.py          # RAG prompt engineering templates
-    ├── ui.py              # Dark glassmorphism Streamlit UI rendering
-    ├── styles.py          # Custom CSS for dark glassmorphism styling
-    └── helpers.py         # Error handling, formatting, and debug helpers
+```text
+├── server.ts             # Express backend server (RAG engine, DB setup, Gemini API, Auth, Evaluation)
+├── src/                  # React frontend application
+│   ├── App.tsx           # Main application view & navigation
+│   ├── main.tsx          # React entry point
+│   ├── types.ts          # Shared TypeScript interfaces & types
+│   ├── index.css         # Global Tailwind CSS styles
+│   └── components/       # UI Components
+│       ├── Navbar.tsx             # Header bar with theme toggle & user auth status
+│       ├── ChatSection.tsx        # Interactive RAG chat interface
+│       ├── UploadArea.tsx         # Drag-and-drop document uploader
+│       ├── RetrievedChunks.tsx    # Source citation & document chunk inspector
+│       ├── ConceptExplainer.tsx   # AI-generated concept simplifications
+│       ├── EducationalPipeline.tsx# Visual step-by-step breakdown of RAG processing
+│       ├── UserDashboard.tsx      # User profile, history & document management
+│       ├── AdminDashboard.tsx     # System evaluation & benchmark dashboard
+│       ├── AdminLoginForm.tsx     # Admin authentication form
+│       ├── AuthModal.tsx          # Login & registration modal
+│       └── DeveloperMode.tsx      # Technical debug inspector & toggle
+├── data/                 # SQLite database storage directory (data/app.db)
+├── package.json          # Dependencies and scripts
+├── vite.config.ts        # Vite configuration
+├── tsconfig.json         # TypeScript configuration
+└── .env.example          # Environment variables template
 ```
 
 ---
 
-## ⚙️ Installation & Setup
+## 🛠️ Tech Stack
 
-### 1. Prerequisites
-- Python 3.11 or 3.12 installed.
-- A Google Gemini API Key (get one from [Google AI Studio](https://aistudio.google.com/)).
+- **Frontend**: React 18, Vite, TypeScript, Tailwind CSS, Lucide React, Framer Motion
+- **Backend**: Node.js, Express.js (`server.ts`), Multer (file handling)
+- **AI / Embeddings**: Google Gemini API (`@google/genai` SDK)
+  - Text Generation: `gemini-2.5-flash`
+  - Embeddings: `text-embedding-004`
+- **Database**: SQLite (`better-sqlite3` stored in `data/app.db`)
+- **Document Parsers**: `pdf-parse` (PDF), `mammoth` (DOCX), native utf-8 parsing (TXT)
 
-### 2. Clone and Setup Virtual Environment
-```bash
-# Navigate into the project folder
-cd GoReadLess
+---
 
-# Create a virtual environment
-python -m venv venv
+## ⚙️ Environment Configuration
 
-# Activate the virtual environment
-# On macOS/Linux:
-source venv/bin/activate
-# On Windows:
-# venv\Scripts\activate
-```
+Create a `.env` file in the root directory (or use `.env.example` as a reference) and set your Gemini API key:
 
-### 3. Install Dependencies
-```bash
-pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-### 4. Configure Environment Variables
-Copy `.env.example` to `.env` and insert your Gemini API key:
-```bash
-cp .env.example .env
-```
-Inside `.env`:
 ```env
-GEMINI_API_KEY="your_actual_gemini_api_key_here"
+GEMINI_API_KEY=your_gemini_api_key_here
+PORT=3000
+NODE_ENV=development
 ```
 
 ---
 
-## 🚀 How to Run the App
+## 🚀 Getting Started
 
-Start the Streamlit application:
+### 1. Install Dependencies
+
 ```bash
-streamlit run app.py
+npm install
 ```
-Open your browser at `http://localhost:8501`.
+
+### 2. Run in Development Mode
+
+Starts the Express server with embedded Vite middleware on `http://localhost:3000`:
+
+```bash
+npm run dev
+```
+
+### 3. Build for Production
+
+Compiles the React frontend with Vite and packages the Express server with `esbuild`:
+
+```bash
+npm run build
+```
+
+### 4. Start Production Server
+
+```bash
+npm run start
+```
+
+---
+
+## ✨ Key Features
+
+1. **Multi-Format Document Ingestion**: Upload PDF, DOCX, and TXT files.
+2. **Smart Text Chunking & Embeddings**: Automated paragraph-aware sliding window chunking (~500 chars with ~100 char overlap) and vector embedding via `text-embedding-004`.
+3. **Hybrid RAG Chat**: Cosine similarity retrieval with query expansion (synonym & contextual expansion) and LLM synthesis.
+4. **Source Chunk Transparency**: Inspect exact document chunks, similarity scores, and citations used to answer each query.
+5. **User Accounts & Persistence**: Secure password hashing (`bcryptjs`) and JWT sessions storing chat history and uploaded documents in SQLite.
+6. **Automated Evaluation Benchmark**: Integrated `/api/admin/evaluate` endpoint to test retrieval precision, response latency, ground-truth match scores, and answer faithfulness.
 
 ---
 
@@ -131,3 +154,8 @@ This architecture is built cleanly to support future extensions without refactor
 - **Hybrid Search**: Combining keyword search (BM25) with vector similarity (Dense + Sparse retrieval).
 - **Reranking**: Cross-encoder reranking (e.g., Cohere or BGE reranker).
 - **OCR Support**: Extracting text from image PDFs using Tesseract or Gemini Vision.
+
+
+## 📜 License
+
+MIT License.
